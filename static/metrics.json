@@ -1,0 +1,10 @@
+{
+  "accuracy": 100.0,
+  "macro_f1": 100.0,
+  "per_class_f1": {
+    "CRITICAL": 100.0,
+    "HIGH": 100.0,
+    "LOW": 100.0,
+    "MEDIUM": 100.0
+  }
+}

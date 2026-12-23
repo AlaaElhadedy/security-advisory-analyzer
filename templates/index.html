@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>محلل الثغرات الأمنية - AI Powered</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",Tahoma,sans-serif;background:linear-gradient(135deg,#1e3c72,#2a5298);min-height:100vh;padding:30px;color:#333}
+.container{max-width:900px;margin:auto;background:#fff;border-radius:15px;padding:30px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+h1{text-align:center;color:#1e3c72;margin-bottom:10px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+textarea{width:100%;padding:15px;border:2px solid #ddd;border-radius:8px;font-size:14px;min-height:120px;font-family:monospace;direction:ltr;text-align:left}
+textarea:focus{outline:none;border-color:#2a5298}
+button{width:100%;padding:14px;background:linear-gradient(135deg,#1e3c72,#2a5298);color:#fff;border:none;border-radius:8px;font-size:17px;cursor:pointer;margin-top:15px;font-weight:bold}
+button:hover{opacity:.9}
+.results{margin-top:25px;display:none}
+.results.show{display:block}
+.card{background:#f8f9fa;padding:18px;border-radius:10px;margin-bottom:15px;border-right:4px solid #2a5298}
+.card h3{color:#1e3c72;margin-bottom:10px;font-size:16px}
+.severity-badge{display:inline-block;padding:10px 25px;border-radius:30px;font-weight:bold;font-size:20px;color:#fff}
+.CRITICAL{background:#dc3545}.HIGH{background:#fd7e14}.MEDIUM{background:#ffc107;color:#333}.LOW{background:#28a745}.UNKNOWN{background:#6c757d}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{background:#2a5298;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;direction:ltr}
+.tag.attack{background:#dc3545}.tag.software{background:#28a745}.tag.spacy{background:#6f42c1}
+.prob-bar{background:#e9ecef;height:22px;border-radius:10px;margin:5px 0;overflow:hidden;position:relative}
+.prob-fill{height:100%;background:linear-gradient(90deg,#2a5298,#1e3c72);transition:width .5s}
+.prob-label{position:absolute;right:10px;top:0;line-height:22px;font-size:12px;color:#333;font-weight:bold}
+.summary{background:#fff3cd;border-right-color:#ffc107;font-style:italic;direction:ltr;text-align:left}
+.loading{text-align:center;color:#2a5298;font-weight:bold;margin-top:15px;display:none}
+.similar-item{background:#fff;padding:10px;border-radius:5px;margin-bottom:8px;border-right:3px solid #2a5298}
+.nav{text-align:center;margin-bottom:20px}
+.nav a{color:#2a5298;text-decoration:none;margin:0 10px;font-weight:bold}
+.cvss-box{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:15px;border-radius:10px;margin-top:10px;text-align:center}
+.cvss-box .value{font-size:32px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="nav"><a href="/">🏠 الرئيسية</a><a href="/evaluation">📊 التقييم</a><a href="/dashboard">📈 Dashboard</a></div>
+<h1>🛡️ محلل الثغرات الأمنية</h1>
+<p class="subtitle">XGBoost + spaCy NER + TextRank Summarization</p>
+<textarea id="textInput" placeholder="Paste security advisory text here..."></textarea>
+<button onclick="analyzeText()">🔍 حلل النص بالـ AI</button>
+<div id="loading" class="loading">⏳ جاري التحليل...</div>
+<div id="results" class="results">
+<div class="card"><h3>⚠️ مستوى الخطورة</h3><div id="severityBadge" class="severity-badge"></div><p style="margin-top:10px">الثقة: <strong id="confidence"></strong>%</p><div id="cvssBox" class="cvss-box" style="display:none"><div>CVSS Score</div><div class="value" id="cvssScore"></div></div></div>
+<div class="card"><h3>📊 توزيع الاحتمالات</h3><div id="probabilities"></div></div>
+<div class="card"><h3>🔖 CVE IDs (Regex)</h3><div id="cveIds" class="tags"></div></div>
+<div class="card"><h3>⚔️ أنواع الهجمات</h3><div id="attacks" class="tags"></div></div>
+<div class="card"><h3>💻 البرامج المتأثرة (Regex)</h3><div id="software" class="tags"></div></div>
+<div class="card"><h3>🧠 spaCy NER - منظمات</h3><div id="spacyOrg" class="tags"></div></div>
+<div class="card"><h3>🧠 spaCy NER - منتجات</h3><div id="spacyProd" class="tags"></div></div>
+<div class="card"><h3>🧠 spaCy NER - مواقع</h3><div id="spacyLoc" class="tags"></div></div>
+<div class="card summary"><h3>📝 تلخيص TextRank</h3><p id="summary"></p></div>
+<div class="card"><h3>🔗 CVEs مشابهة</h3><div id="similarCves"></div></div>
+</div>
+</div>
+<script>
+async function analyzeText(){const text=document.getElementById("textInput").value;if(!text.trim()){alert("اكتب نص الـ advisory الأول");return}document.getElementById("loading").style.display="block";document.getElementById("results").classList.remove("show");try{const r=await fetch("/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});const data=await r.json();displayResults(data)}catch(e){alert("خطأ: "+e.message)}finally{document.getElementById("loading").style.display="none"}}
+function displayResults(data){const b=document.getElementById("severityBadge");b.textContent=data.severity;b.className="severity-badge "+data.severity;document.getElementById("confidence").textContent=data.confidence;const cvss=document.getElementById("cvssBox");if(data.cvss_score){cvss.style.display="block";document.getElementById("cvssScore").textContent=data.cvss_score}else{cvss.style.display="none"}let p="";for(const[s,v]of Object.entries(data.probabilities)){p+=`<div style="margin-bottom:8px"><strong>${s}</strong><div class="prob-bar"><div class="prob-fill" style="width:${v}%"></div><div class="prob-label">${v}%</div></div></div>`}document.getElementById("probabilities").innerHTML=p||"لا توجد بيانات";const rt=(items,cls)=>items.length?items.map(i=>`<span class="tag ${cls}">${i}</span>`).join(""):'<span style="color:#888">لم يتم اكتشاف</span>';document.getElementById("cveIds").innerHTML=rt(data.entities_regex.cve_ids,"");document.getElementById("attacks").innerHTML=rt(data.entities_regex.attack_types,"attack");document.getElementById("software").innerHTML=rt(data.entities_regex.affected_software,"software");document.getElementById("spacyOrg").innerHTML=rt(data.entities_spacy.organizations,"spacy");document.getElementById("spacyProd").innerHTML=rt(data.entities_spacy.products,"spacy");document.getElementById("spacyLoc").innerHTML=rt(data.entities_spacy.locations,"spacy");document.getElementById("summary").textContent=data.summary;let s="";if(data.similar_cves&&data.similar_cves.length>0){data.similar_cves.forEach(c=>{s+=`<div class="similar-item"><strong>${c.cve_id}</strong> <span class="tag ${c.severity}" style="font-size:11px">${c.severity}</span><div style="color:#666;font-size:12px;margin-top:5px">${c.description}</div><div style="color:#2a5298;font-weight:bold;margin-top:5px">${c.similarity}% مشابهة</div></div>`})}else{s='<span style="color:#888">لم يتم العثور على CVEs مشابهة</span>'}document.getElementById("similarCves").innerHTML=s;document.getElementById("results").classList.add("show")}
+</script>
+</body>
+</html>

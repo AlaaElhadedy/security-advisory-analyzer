@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تقييم الـ Model</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",Tahoma,sans-serif;background:linear-gradient(135deg,#1e3c72,#2a5298);min-height:100vh;padding:30px}
+.container{max-width:1000px;margin:auto;background:#fff;border-radius:15px;padding:30px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+h1{text-align:center;color:#1e3c72;margin-bottom:10px}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-bottom:25px}
+.metric-card{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px;border-radius:10px;text-align:center}
+.metric-card .value{font-size:34px;font-weight:bold}
+.metric-card .label{font-size:13px;opacity:.9;margin-top:5px}
+.chart-box{background:#f8f9fa;padding:20px;border-radius:10px;margin-bottom:20px;text-align:center}
+.chart-box img{max-width:100%;border-radius:8px}
+.chart-box h3{color:#1e3c72;margin-bottom:15px}
+.nav{text-align:center;margin-bottom:20px}
+.nav a{color:#2a5298;text-decoration:none;margin:0 10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="nav"><a href="/">🏠 الرئيسية</a><a href="/evaluation">📊 التقييم</a><a href="/dashboard">📈 Dashboard</a></div>
+<h1>📊 تقييم الـ Model (XGBoost)</h1>
+<p class="subtitle">مقاييس أداء الـ NLP Classification</p>
+<div class="metrics-grid" id="metricsGrid"></div>
+<div class="chart-box"><h3>🔲 Confusion Matrix</h3><img src="/static/confusion_matrix.png" alt="CM"></div>
+<div class="chart-box"><h3>📈 F1-Score لكل مستوى</h3><img src="/static/f1_scores.png" alt="F1"></div>
+<div class="chart-box"><h3>🔝 Top 15 Features (XGBoost Importance)</h3><img src="/static/feature_importance.png" alt="FI"></div>
+</div>
+<script>
+fetch("/static/metrics.json").then(r=>r.json()).then(m=>{let h=`<div class="metric-card"><div class="value">${m.accuracy}%</div><div class="label">Accuracy</div></div><div class="metric-card"><div class="value">${m.macro_f1}%</div><div class="label">Macro F1</div></div>`;for(const[c,f]of Object.entries(m.per_class_f1)){h+=`<div class="metric-card"><div class="value">${f}%</div><div class="label">F1 - ${c}</div></div>`}document.getElementById("metricsGrid").innerHTML=h}).catch(()=>{document.getElementById("metricsGrid").innerHTML='<p style="color:#888">شغّل evaluate.py الأول</p>'})
+</script>
+</body>
+</html>
