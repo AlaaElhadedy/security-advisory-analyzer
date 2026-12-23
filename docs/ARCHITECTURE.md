@@ -7,3 +7,55 @@ Security Advisory Analyzer is a web-based NLP application that takes security vu
 ---
 
 ## 🔄 Data Flow
+┌─────────────────────────────────────────────────┐
+│ User pastes advisory text │
+└────────────────────┬────────────────────────────┘
+│
+▼
+┌─────────────────────────────────────────────────┐
+│ Flask Backend (/analyze endpoint) │
+└────────────────────┬────────────────────────────┘
+│
+┌────────────┼────────────┐
+│ │ │
+▼ ▼ ▼
+┌────────┐ ┌────────┐ ┌──────────┐
+│ NER │ │ TF-IDF│ │ TextRank │
+│ (spaCy │ │Vector- │ │Summarize │
+│+Regex) │ │ izer │ │ │
+└───┬────┘ └───┬────┘ └────┬─────┘
+│ │ │
+│ ▼ │
+│ ┌────────────┐ │
+│ │ XGBoost │ │
+│ │Classifier │ │
+│ └─────┬──────┘ │
+│ │ │
+│ ┌─────▼──────┐ │
+│ │ Random │ │
+│ │ Forest │ │
+│ │(CVSS Score)│ │
+│ └─────┬──────┘ │
+│ │ │
+│ ┌─────▼──────┐ │
+│ │ Cosine │ │
+│ │ Similarity │ │
+│ │(Similar CVEs)│ │
+│ └─────┬──────┘ │
+│ │ │
+└──────────┼─────────────┘
+│
+▼
+┌──────────────────────────────┐
+│ JSON Response to Frontend │
+└──────────────┬───────────────┘
+│
+▼
+┌──────────────────────────────┐
+│ Display Results on Screen │
+│ • Severity Badge │
+│ • CVSS Score │
+│ • Entities (CVE, attacks) │
+│ • Summary │
+│ • Similar CVEs │
+└──────────────────────────────┘
